@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate') { // network first, the saved page when offline (any game link opens the game)
     const admin = p.startsWith('/admin'), own = p.startsWith('/classic') ? 'classic.html' : ''; // the older game is a page of its own
     e.respondWith((async () => {
-      try { const res = await fetch(r.url, { cache: 'no-cache' }); if (res.ok && !admin) { const c = await caches.open(CACHE); if (!res.redirected) await c.put(at(own), res.clone()); } return res; }
+      try { let res = await fetch(r.url, { cache: 'no-cache' }); if (res.redirected) res = new Response(res.body, { status: res.status, headers: res.headers }); if (res.ok && !admin) (await caches.open(CACHE)).put(at(own), res.clone()); return res; } // (a page may not be answered with a redirected answer)
       catch { return (await caches.match(at(admin ? 'admin/' : own))) || Response.error(); }
     })()); return;
   }
