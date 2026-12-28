@@ -3,6 +3,7 @@
 import * as E from '../src/engine.js';
 const { think, applyMove, viewFor, sanitize, waitFor, create, GAME, VARIANTS } = E, publicMove = E.publicMove || ((g, a) => a);
 import { verifyFirebaseToken } from './firebase-verify.js';
+import { honest } from '../src/np/rules.js';
 import { memoryPlayers } from './players-sql.js';
 
 export const CODE_MS = 60_000, TURN_MS = 60_000, MAX = GAME.max, MIN = GAME.min;
@@ -163,6 +164,17 @@ export class Hub {
     c.send({ t: 'saved', name: w.name, char: w.char });
   }
   on_stats(c) { this.sendStats(c.who); }
+  // ---- the last show: one list of the best, one line for each person. A result counts only if the server saw the run
+  // begin, enough real time has gone by, and the numbers are possible at all.
+  async npList() { return this.npBest ??= (await this.db.getKv('np-top').catch(() => null)) || []; }
+  on_npGo(c, m) { if (this.limited(c, 'npgo', 30, c.who.uid)) return; c.who.npAt = Date.now(); c.who.npLevel = ['easy', 'normal', 'hard'].includes(m.level) ? m.level : 'normal'; }
+  async on_npTop(c) { if (this.limited(c, 'nptop', 40, c.who.uid)) return; const l = await this.npList(), i = l.findIndex(x => x.uid === c.who.uid); c.send({ t: 'npTop', list: l.slice(0, 50).map(x => ({ name: x.name, score: x.score, wave: x.wave, me: x.uid === c.who.uid })), rank: i < 0 ? 0 : i + 1 }); }
+  async on_npEnd(c, m) {
+    const w = c.who, at = w.npAt; w.npAt = 0; if (!at || this.limited(c, 'npend', 12, w.uid)) return; const r = { wave: m.wave, score: m.score, kills: m.kills, heads: m.heads, shots: m.shots, hits: m.hits, time: m.time };
+    if (!honest(r) || r.time > (Date.now() - at) / 1000 * 1.03 + 3) return; const l = await this.npList(), old = l.find(x => x.uid === w.uid);
+    if (!old || r.score > old.score) { if (old) l.splice(l.indexOf(old), 1); const i = l.findIndex(x => x.score < r.score), row = { uid: w.uid, name: w.name, score: r.score, wave: r.wave, level: w.npLevel, at: Date.now() }; i < 0 ? l.push(row) : l.splice(i, 0, row); l.length = Math.min(500, l.length); await this.db.setKv('np-top', l); }
+    const i = l.findIndex(x => x.uid === w.uid); c.send({ t: 'npRank', rank: i < 0 ? 0 : i + 1 });
+  }
   // a round against bots on the phone: counted, with a small reward, at most a few a minute
   async on_solo(c, m) {
     const s = c.who.stats; if (!s || this.limited(c, 'solo', 6, c.who.uid)) return;

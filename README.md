@@ -1,28 +1,28 @@
-# RUNO Battle Zone (রণক্ষেত্র)
+# RUNO · শেষ শো (The Last Show)
 
-A 3D last-one-standing fight that opens straight from the menu: ten people come down on parachutes, a violet storm closes in
-from both ends, one is left. There is also a board game version on the RUNO table for online rooms.
+Dusk in Nilgonj. Raiders pour into the old square from four streets, the whole neighbourhood is inside the cinema, and you
+are the last guard. An endless first-person fight in the browser, on phones (landscape) and computers.
 
-**The three fields**
-
-- **Metro Street**: a wet Dhaka street at dusk under the metro line, with shop lights, rickshaws, crates, barriers and containers.
-- **Lost Temple**: a paved way through a rain forest, broken walls, stone gates, short sight.
-- **Lantern Village**: wooden houses on a mountain road, barrels, carts, low stone walls.
+Play: https://001rafsan.github.io/runo-battle/
 
 **How it plays**
 
-- Over the shoulder: walk, run, crouch, jump, aim. Covers stop bullets. A shot in the head counts double.
-- Rifle from the start; a shotgun and a long rifle with a scope lie about, together with health and armour.
-- The other fighters look for cover, fight each other, reload, retreat when hurt and run from the storm.
-- Classic: ten fighters. Quick: six, and a faster storm. Phones get a stick, round buttons and a little help with aiming.
+- Waves that grow: riflemen, rushers with blades, machine gunners, captains with a whistle, a warlord every fifth wave.
+- A bolt rifle with a stripper clip, rifle-butt blows, grenades, cover, crouching, sprinting, jumping.
+- Five shots in the head charge *Focus*: time slows down for a moment.
+- After each wave choose one of three improvements for the rest of the run.
+- Three difficulties, Bengali and English, a leaderboard whose results the server checks.
+- Mouse and keyboard, touch, or a gamepad. The picture adjusts itself to slower machines.
 
-The fight is in `src/zgame.js`, covers, guns, parachutes and the storm in `src/zset.js`, sounds in `src/zsound.js`, the places in
-`src/w*.js`, the people in `src/human.js` and `src/moves.js`. Players here are bots; the 3D fight is not online.
+**How it is made**
 
-**The board game (online rooms)**: 2, 3 or 4 players on a shrinking 7x7 map. Move, open crates, shoot with one die, heal; the storm
-takes a ring every few rounds.
+- `src/np/`: `battle.js` (rules, waves, raiders' thinking; no graphics, tested in Node), `world.js` (the square), `people.js`,
+  `pose.js`, `foe.js` (raiders and how they fall), `gun.js` (arms and rifle), `fx.js` (fire, smoke, tracers, holes), `post.js`
+  (film look), `audio.js` (every sound and the drum music are made in the browser), `ui.js`, `input.js`, `main.js`.
+- `art/`: the Blender and Python scripts that build the town, bake its light, paint the people and burn the fire.
+- `server/`: rooms for the older game and the checked leaderboard, one Cloudflare Worker with a Durable Object.
 
-Play: https://001rafsan.github.io/runo-battle/
+**The older game** (three fields and the board game with online rooms) is still here: open `classic.html` or choose it in the menu.
 
 ```
 npm install
@@ -31,4 +31,4 @@ npm test
 npm run deploy
 ```
 
-The title font is Black Ops One (SIL Open Font License, `public/fonts/title-LICENSE.txt`).
+People: Microsoft Rocketbox Avatars (MIT). Surfaces, props, sky: Poly Haven (CC0). Fonts: SIL OFL. Full texts: `public/licences.txt`.

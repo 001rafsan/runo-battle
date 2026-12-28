@@ -25,6 +25,8 @@ const a = client('home'), b = client('home'), x = client('away');
 
 await a.say({ t: 'signup', user: 'Rafi_1', pass: 'secret1', name: '<b>রাফি</b>', char: 'cat' });
 A.equal(a.last('me').user, 'rafi_1'); A(!/[<>]/.test(a.last('me').name));
+// the last show's list: a run must have begun, taken its time, and be possible
+{ const p = client('np'), r = { wave: 2, score: 1500, kills: 9, heads: 2, shots: 40, hits: 20, time: 40 }; await p.say({ t: 'guest', name: 'তীর', char: 'cat' }); await p.say({ t: 'npEnd', ...r }); A(!p.last('npRank')); await p.say({ t: 'npGo', level: 'hard' }); await p.say({ t: 'npEnd', ...r }); A(!p.last('npRank'), 'too soon'); const who = () => [...hub.people.values()].find(x => x.name === 'তীর'); await p.say({ t: 'npGo' }); who().npAt -= 60_000; await p.say({ t: 'npEnd', ...r, score: 900_000 }); A(!p.last('npRank'), 'impossible'); await p.say({ t: 'npGo' }); who().npAt -= 60_000; await p.say({ t: 'npEnd', ...r }); A.equal(p.last('npRank').rank, 1); await p.say({ t: 'npEnd', ...r, score: 1600 }); A.equal(p.all.filter(m => m.t === 'npRank').length, 1, 'one result for one run'); await p.say({ t: 'npTop' }); const top = p.last('npTop'); A.equal(top.list[0].name, 'তীর'); A.equal(top.list[0].score, 1500); A(top.list[0].me && !('uid' in top.list[0])); p.close(); }
 const savedUser = await store.getUser('rafi_1');
 A(savedUser && !JSON.stringify(savedUser).includes('secret1'));
 // Profile update & SQLite session resume

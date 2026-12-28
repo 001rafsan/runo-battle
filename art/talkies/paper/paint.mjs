@@ -1,0 +1,2 @@
+import { createRequire } from 'module'; import { pathToFileURL } from 'url'; const { chromium } = createRequire(import.meta.url)('playwright-core')
+const b = await chromium.launch({ channel: 'chrome' }); for (const [f, w, h] of [['signs', 2048, 2048], ['neon', 6400, 1700], ['glow', 1024, 1024]]) { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.goto(new URL(`${f}.html`, import.meta.url).href); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500); await p.screenshot({ path: `art/${f}.png` }); await p.close() } await b.close()

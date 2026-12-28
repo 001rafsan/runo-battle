@@ -38,3 +38,7 @@ android/build/
 android/local.properties
 *.apk
 *.keystore
+
+# what Blender and Python leave behind
+__pycache__/
+waveletNoiseTile.bin
